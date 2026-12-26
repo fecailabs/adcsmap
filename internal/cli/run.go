@@ -48,7 +48,7 @@ func runDecode(o Options, out output.Options) int {
 	if o.FlagHex != "" {
 		v, err := template.ParseFlagString(o.FlagHex)
 		if err != nil {
-			output.Info(out, "adcsmap: --flags: %v", err)
+			output.Fail(out, "adcsmap: --flags: %v", err)
 			return ExitUsage
 		}
 		res.Flags = v
@@ -57,7 +57,7 @@ func runDecode(o Options, out output.Options) int {
 	if o.NameFlagHex != "" {
 		v, err := template.ParseFlagString(o.NameFlagHex)
 		if err != nil {
-			output.Info(out, "adcsmap: --nameflags: %v", err)
+			output.Fail(out, "adcsmap: --nameflags: %v", err)
 			return ExitUsage
 		}
 		res.NameFlags = v
@@ -73,7 +73,7 @@ func runDecode(o Options, out output.Options) int {
 		}
 	}
 	if err := output.Decode(out, res); err != nil {
-		output.Info(out, "adcsmap: %v", err)
+		output.Fail(out, "adcsmap: %v", err)
 		return ExitError
 	}
 	return ExitOK
@@ -82,12 +82,12 @@ func runDecode(o Options, out output.Options) int {
 func runLDAP(o Options, out output.Options) int {
 	sess, err := dial(o)
 	if err != nil {
-		output.Info(out, "adcsmap: %v", err)
+		output.Fail(out, "adcsmap: %v", err)
 		return ExitError
 	}
 	defer sess.close()
 	if err := sess.bind(o); err != nil {
-		output.Info(out, "adcsmap: bind: %v", err)
+		output.Fail(out, "adcsmap: bind: %v", err)
 		return ExitError
 	}
 	value := search.ValueEnrollmentSvc
@@ -98,7 +98,7 @@ func runLDAP(o Options, out output.Options) int {
 	}
 	entries, err := sess.search(o, value, attrs)
 	if err != nil {
-		output.Info(out, "adcsmap: search: %v", err)
+		output.Fail(out, "adcsmap: search: %v", err)
 		return ExitError
 	}
 	switch o.Mode {
@@ -118,7 +118,7 @@ func renderCAs(out output.Options, entries []search.Entry) int {
 		list = append(list, search.ParseCA(e))
 	}
 	if err := output.CAs(out, list); err != nil {
-		output.Info(out, "adcsmap: %v", err)
+		output.Fail(out, "adcsmap: %v", err)
 		return ExitError
 	}
 	return ExitOK
@@ -129,13 +129,13 @@ func renderTemplates(out output.Options, entries []search.Entry) int {
 	for _, e := range entries {
 		t, err := template.FromEntry(e)
 		if err != nil {
-			output.Info(out, "adcsmap: %v", err)
+			output.Fail(out, "adcsmap: %v", err)
 			return ExitError
 		}
 		list = append(list, t)
 	}
 	if err := output.Templates(out, list); err != nil {
-		output.Info(out, "adcsmap: %v", err)
+		output.Fail(out, "adcsmap: %v", err)
 		return ExitError
 	}
 	return ExitOK
@@ -144,12 +144,12 @@ func renderTemplates(out output.Options, entries []search.Entry) int {
 func renderRisky(out output.Options, entries []search.Entry) int {
 	list, err := decodeTemplates(entries)
 	if err != nil {
-		output.Info(out, "adcsmap: %v", err)
+		output.Fail(out, "adcsmap: %v", err)
 		return ExitError
 	}
 	risky := template.RiskyTemplates(list)
 	if err := output.Risky(out, risky); err != nil {
-		output.Info(out, "adcsmap: %v", err)
+		output.Fail(out, "adcsmap: %v", err)
 		return ExitError
 	}
 	if len(risky) > 0 {

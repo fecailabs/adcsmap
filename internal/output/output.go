@@ -51,6 +51,10 @@ func Info(o Options, format string, args ...any) {
 	fmt.Fprintf(o.Errs, format+"\n", args...)
 }
 
+func Fail(o Options, format string, args ...any) {
+	fmt.Fprintf(o.Errs, format+"\n", args...)
+}
+
 func writeJSON(o Options, v any) error {
 	encoded, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
