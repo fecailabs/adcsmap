@@ -31,7 +31,7 @@ var ErrIndefinite = errors.New("ber: indefinite lengths are not supported")
 
 var ErrTooLarge = errors.New("ber: encoded element is too large")
 
-const maxLongFormBytes = 4
+const MaxLongFormBytes = 4
 
 type TLV struct {
 	Class       byte
@@ -52,8 +52,8 @@ func EncodeLength(length int) ([]byte, error) {
 	for n := length; n > 0; n >>= 8 {
 		raw = append([]byte{byte(n)}, raw...)
 	}
-	if len(raw) > maxLongFormBytes {
-		return nil, fmt.Errorf("%w: length %d exceeds %d long form bytes", ErrTooLarge, length, maxLongFormBytes)
+	if len(raw) > MaxLongFormBytes {
+		return nil, fmt.Errorf("%w: length %d exceeds %d long form bytes", ErrTooLarge, length, MaxLongFormBytes)
 	}
 	out := make([]byte, 0, len(raw)+1)
 	out = append(out, byte(0x80|len(raw)))
@@ -172,7 +172,7 @@ func Decode(data []byte) (TLV, error) {
 		if n == 0 {
 			return TLV{}, ErrIndefinite
 		}
-		if n > maxLongFormBytes || len(data) < 2+n {
+		if n > MaxLongFormBytes || len(data) < 2+n {
 			return TLV{}, ErrTruncated
 		}
 		contentLen = 0
